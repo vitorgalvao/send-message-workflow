@@ -1,20 +1,25 @@
 #!/usr/bin/osascript -l JavaScript
 
+const chats = Application("com.apple.MobileSMS").chats
+const chatIDs = chats.id()
+const chatNames = chats.name()
+const chatParticipants = chats.participants.name().map(names => names.join(", "))
+const chatHandles = chats.participants.handle().map(handles => handles.join(", "))
+
+const sfItems = chatIDs.map((id, index) => {
+  const names = chatNames[index] || chatParticipants[index]
+  const handles = chatHandles[index]
+
+  return {
+    variables: { chat_names: names },
+    uid: id,
+    title: names,
+    subtitle: handles,
+    arg: id
+  }
+})
+
 JSON.stringify({
   cache: { seconds: 30, loosereload: true },
-  items: Application("com.apple.MobileSMS").chats().flatMap(chat => {
-    try {
-      const id = chat.id()
-      const names = chat.name() || chat.participants.name().join(", ")
-      const handles = chat.participants.handle().join(", ")
-
-      return {
-        variables: { chat_names: names },
-        uid: id,
-        title: names,
-        subtitle: handles,
-        arg: id
-      }
-    } catch { return [] }
-  })
+  items: sfItems
 })
